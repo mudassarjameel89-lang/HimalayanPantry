@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mountain Pantry | Dry fruits from Doda, Kashmiri walnuts and saffron</title>
+<meta name="description" content="Order Kashmiri walnuts, saffron, almonds, anjeer, cashews and dried apples from Mountain Pantry, Doda, Jammu and Kashmir. WhatsApp or call 7006599648.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&display=swap">
+<style>
+/* layout: valley header, product grid, order form */
+:root{--bg:#f3f6f4;--card:#fff;--fg:#17261f;--muted:#52655c;--pine:#1f4d3a;--on:#fff;--saffron:#a8341c;--line:#cfdcd5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a16;--card:#172620;--fg:#e8f0ec;--muted:#9fb3a9;--pine:#8fcfb0;--on:#0f1a16;--saffron:#ff9a7a;--line:#2c4238;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a16;--card:#172620;--fg:#e8f0ec;--muted:#9fb3a9;--pine:#8fcfb0;--on:#0f1a16;--saffron:#ff9a7a;--line:#2c4238;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 Inter,sans-serif}
+main{max-width:860px;margin:auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:Fraunces,serif;line-height:1.15;margin:0}
+h1{font-size:2.6rem;color:var(--pine)}h2{margin:32px 0 12px}
+.ridge{display:block;width:100%;height:60px;fill:var(--pine)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.item,form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:8px;min-width:0}
+.price{color:var(--saffron);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:0}
+select,input,textarea,button,.btn{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+button,.btn{background:var(--pine);color:var(--on);border:0;font-weight:600;cursor:pointer;text-align:center;text-decoration:none}
+:focus-visible{outline:3px solid var(--saffron)}
+ul{padding:0;margin:0;list-style:none}li{display:flex;justify-content:space-between;gap:8px;align-items:center}li button{width:auto;padding:4px 10px}
+small,.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>Mountain Pantry</h1>
+<p class="muted">Dry fruits from Doda city, Jammu and Kashmir. Order on WhatsApp or by phone.</p>
+<svg class="ridge" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V42L60 14l40 24 70-36 55 40 50-22 45 26 35-18 45 28v4z"/></svg>
+<h2>Our dry fruits</h2>
+<div class="grid" id="grid"></div>
+<h2>Your order</h2>
+<form id="form">
+<ul id="cart"></ul>
+<div class="price" id="total"></div>
+<input id="name" placeholder="Your name" aria-label="Your name" required>
+<input id="phone" type="tel" placeholder="Your phone number" aria-label="Your phone number" required>
+<textarea id="addr" rows="3" placeholder="Delivery address" aria-label="Delivery address" required></textarea>
+<button>Order on WhatsApp</button>
+<div id="after" hidden class="row"><a class="btn" id="wa" target="_blank" rel="noopener">Open WhatsApp</a><button type="button" id="copy">Copy order</button></div>
+<textarea id="msg" rows="6" readonly hidden aria-label="Order message"></textarea>
+<small id="status" role="status"></small>
+</form>
+<h2>Call us</h2>
+<p id="call"></p>
+</main>
+<script>
+// ===== EDIT THESE =====
+const PHONE = "917006599648";   // WhatsApp/phone number with country code, e.g. "91XXXXXXXXXX"
+const W = ["250 g","500 g","750 g","1 kg"];
+// prices in rupees, in the same order as the sizes. null = "Ask price"
+const P = [
+ ["Kashmiri walnuts",W,[300,600,800,1000]],
+ ["Almonds",W,[300,600,800,1000]],
+ ["Anjeer (figs)",W,[300,600,800,1000]],
+ ["Saffron",["1 g","2 g","5 g","10 g"],[500,950,2300,4500]],
+ ["Cashew nuts",W,[300,600,800,1000]],
+ ["Dried apples",W,[300,600,800,1000]]
+];
+// ======================
+const $=id=>document.getElementById(id), cart=[];
+const rs=v=>v==null?"Ask price":"₹"+v.toLocaleString("en-IN");
+P.forEach(([n,sizes,prices],i)=>{
+  const d=document.createElement("div");d.className="item";
+  d.innerHTML=`<h3>${n}</h3><div class="price">${rs(prices[0])}</div><div class="row"><select id="s${i}" aria-label="${n} pack size">${sizes.map((s,j)=>`<option value="${j}">${s}</option>`).join("")}</select><button type="button">Add</button></div>`;
+  const sel=d.querySelector("select");
+  sel.onchange=()=>d.querySelector(".price").textContent=rs(prices[sel.value]);
+  d.querySelector("button").onclick=()=>{const j=+sel.value,k=cart.find(c=>c.i===i&&c.j===j);k?k.q++:cart.push({i,j,q:1});draw()};
+  $("grid").append(d);
+});
+const line=c=>`${P[c.i][0]} ${P[c.i][1][c.j]} x ${c.q}`;
+function draw(){
+  $("after").hidden=$("msg").hidden=true;$("status").textContent="";
+  $("cart").innerHTML=cart.length?"":"<li class='muted'>Add packs from the list above.</li>";
+  cart.forEach((c,x)=>{const li=document.createElement("li");li.innerHTML=`<span>${line(c)}</span><button type="button">Remove</button>`;li.querySelector("button").onclick=()=>{cart.splice(x,1);draw()};$("cart").append(li)});
+  const known=cart.every(c=>P[c.i][2][c.j]!=null);
+  $("total").textContent=!cart.length?"":known?"Total: "+rs(cart.reduce((t,c)=>t+P[c.i][2][c.j]*c.q,0)):"Total will be confirmed by us";
+}
+$("form").oninput=()=>{$("after").hidden=$("msg").hidden=true};
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  if(!cart.length){$("status").textContent="Add at least one pack first.";return}
+  $("msg").value=`New order for Mountain Pantry\n${cart.map(line).join("\n")}\n${$("total").textContent}\nName: ${$("name").value}\nPhone: ${$("phone").value}\nAddress: ${$("addr").value}`;
+  $("wa").href=`https://wa.me/${PHONE}?text=${encodeURIComponent($("msg").value)}`;
+  $("after").hidden=$("msg").hidden=false;
+  $("status").textContent="Your order is not sent yet. Open WhatsApp and press send, or copy the message.";
+};
+$("copy").onclick=()=>navigator.clipboard.writeText($("msg").value).then(()=>$("status").textContent="Copied. Paste it in WhatsApp and send.").catch(()=>{$("msg").select();$("status").textContent="Press and hold to copy the selected text."});
+$("call").innerHTML=`<a class="btn" href="tel:+${PHONE}">Call +${PHONE}</a>`;
+draw();
+</script>
+</body>
+</html>
